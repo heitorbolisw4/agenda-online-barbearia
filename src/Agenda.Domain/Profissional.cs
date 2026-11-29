@@ -5,12 +5,12 @@ namespace Agenda.Domain;
 
 public class Profissional
 {
-    private Profissional(string nome, string login, string senhaHash, PapelUser papelUser)
+    private Profissional(string nome, string login, string senhaHash, PapelUser papel)
     {
         Nome = nome;
         Login = login;
         SenhaHash = senhaHash;
-        Papel = papelUser;
+        Papel = papel;
     }
 
     public Guid Id { get; private set; } = Guid.CreateVersion7();
