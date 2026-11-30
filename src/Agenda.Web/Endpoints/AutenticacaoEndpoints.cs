@@ -1,6 +1,5 @@
 using Agenda.Application.Interface;
 using Agenda.Infrastructure.Persistence;
-using Agenda.Web.Security;
 using Microsoft.EntityFrameworkCore;
 using static Agenda.Web.DTO.AuthContracts;
 
