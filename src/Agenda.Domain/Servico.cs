@@ -26,6 +26,23 @@ public class Servico
         ValidDuracao(duracaoMin);
         return new Servico(nome, duracaoMin);
     }
+
+    public void Editar(string nome, int duracaoMin)
+    {
+        ValidNome(nome);
+        ValidDuracao(duracaoMin);
+        Nome = nome;
+        DuracaoMin = duracaoMin;
+
+    }
+    public void Desativar()
+    {
+        Ativo = false;
+    }
+    public void Ativar()
+    {
+        Ativo = true;
+    }
     private static void ValidNome(string nome)
     {
         if(string.IsNullOrWhiteSpace( nome ))

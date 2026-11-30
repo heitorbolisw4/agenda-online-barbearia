@@ -28,6 +28,8 @@ builder.Services.AddScoped<ListarAgendaDoDia>();
 builder.Services.AddScoped<CancelarAgendamento>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IServicoRepositorio, ServicoRepositorio>();
+builder.Services.AddScoped<GestaoServicos>();
 var jwt = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()!;
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
@@ -94,6 +96,7 @@ app.MapAutenticacao();
 app.MapDisponibilidade();
 app.MapAgendamentos();
 app.MapCatalogo();
+app.MapGestao();
 app.Run();
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
