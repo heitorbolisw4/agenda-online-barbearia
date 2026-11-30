@@ -13,7 +13,7 @@ namespace Agenda.Integration.Tests;
 // a garantia está no banco, então o teste tem que ir até o banco.
 public class ConcorrenciaReservaTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
 
     public async Task InitializeAsync()
     {
