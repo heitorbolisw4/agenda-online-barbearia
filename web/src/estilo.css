@@ -87,7 +87,9 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--desta
 /* Gestão do proprietário: listas de serviços e barbeiros */
 .itens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .itens li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--linha); border-radius: 6px; }
-.itens li.inativo { opacity: .55; }
+/* Só o texto fica apagado: o botão "Ativar" continua com cara de clicável. */
+.itens li.inativo .quem { opacity: .55; }
+.itens li.inativo { border-style: dashed; }
 .itens .quem { display: flex; flex-direction: column; }
 .itens .acoes { display: flex; gap: 6px; }
 .aviso { border: 1px solid var(--destaque); background: var(--destaque-suave); padding: 10px 12px; border-radius: 6px; margin: 0; }
