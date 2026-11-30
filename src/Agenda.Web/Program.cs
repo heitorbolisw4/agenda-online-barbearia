@@ -96,6 +96,7 @@ app.MapAutenticacao();
 app.MapDisponibilidade();
 app.MapAgendamentos();
 app.MapCatalogo();
+app.MapGestao();
 app.Run();
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
