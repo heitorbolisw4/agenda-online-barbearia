@@ -12,6 +12,16 @@ function lerPayload(token) {
   return JSON.parse(json)
 }
 
+// O .NET grava as claims com o nome longo (URI) no token. Aceita o curto também,
+// caso o back um dia passe a usar nomes curtos.
+const CLAIM_NOME = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'
+const CLAIM_PAPEL = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
+
+function claim(token, curto, longo) {
+  const payload = lerPayload(token)
+  return payload[curto] ?? payload[longo] ?? null
+}
+
 export const sessao = {
   token() {
     try {
@@ -24,12 +34,12 @@ export const sessao = {
   },
   nome() {
     const token = this.token()
-    return token ? lerPayload(token).unique_name : null
+    return token ? claim(token, 'unique_name', CLAIM_NOME) : null
   },
   // "Barbeiro" ou "Proprietario". Só decide o que a tela mostra; quem barra de verdade é a API (403).
   papel() {
     const token = this.token()
-    return token ? lerPayload(token).role ?? null : null
+    return token ? claim(token, 'role', CLAIM_PAPEL) : null
   },
   entrar(token) { localStorage.setItem(CHAVE_TOKEN, token); window.dispatchEvent(new Event('sessao')) },
   sair() { localStorage.removeItem(CHAVE_TOKEN); window.dispatchEvent(new Event('sessao')) },
