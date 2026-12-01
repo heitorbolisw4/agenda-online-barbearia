@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { filtrarNome, mascaraTelefone, validarDados, NOME_MAX } from './validacao.js'
 import { api, hojeEmSaoPaulo, somarDias, hora, dataPorExtenso } from '../api.js'
 
 // Reserva em etapas: uma pergunta por tela. Escolheu, avança.
@@ -67,6 +68,9 @@ export default function Reservar() {
 
   async function confirmar(e) {
     e.preventDefault()
+    // Confere antes de enviar, para o cliente não esperar a API dizer que está errado.
+    const problema = validarDados(nome, telefone)
+    if (problema) { setErro(problema); return }
     setErro('')
     setEnviando(true)
     try {
@@ -201,8 +205,10 @@ export default function Reservar() {
 
         {etapa === 'dados' && (
           <form onSubmit={confirmar} className="formulario">
-            <label>Nome<input value={nome} onChange={(e) => setNome(e.target.value)} required autoFocus /></label>
-            <label>Celular (WhatsApp)<input value={telefone} onChange={(e) => setTelefone(e.target.value)} inputMode="tel" required /></label>
+            <label>Nome<input value={nome} onChange={(e) => setNome(filtrarNome(e.target.value))}
+              maxLength={NOME_MAX} autoComplete="name" required autoFocus /></label>
+            <label>Celular (WhatsApp)<input value={telefone} onChange={(e) => setTelefone(mascaraTelefone(e.target.value))}
+              inputMode="numeric" autoComplete="tel-national" placeholder="(34) 99999-9999" required /></label>
             <p className="resumo">
               {servico.nome} com {profissional.nome}, {dataPorExtenso(data)} às {hora(horario.inicio)}
             </p>
