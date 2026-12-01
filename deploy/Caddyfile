@@ -1,0 +1,17 @@
+# DOMINIO vem do .env (ex.: agenda.seudominio.com.br).
+# Com um domínio de verdade apontando para a VPS, o Caddy emite e renova o HTTPS sozinho.
+{$DOMINIO} {
+	encode zstd gzip
+
+	# /api/servicos chega na API como /servicos.
+	handle_path /api/* {
+		reverse_proxy api:8080
+	}
+
+	# Todo o resto é o front React.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

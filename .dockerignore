@@ -1,0 +1,10 @@
+# O que não vai para dentro das imagens (build mais rápido e sem segredo vazando)
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
+.git/
+doc/
+**/.env
+**/.env.*
+!**/.env.example
