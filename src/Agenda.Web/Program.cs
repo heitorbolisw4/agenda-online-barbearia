@@ -7,6 +7,7 @@ using Agenda.Web.Endpoints;
 using Agenda.Web.Exceptions;
 using Agenda.Web.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -16,7 +17,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-var conn = builder.Configuration.GetConnectionString("Agenda");
+// Sem connection string a API até sobe, mas falha na primeira requisição. Melhor falhar já no start.
+var conn = builder.Configuration.GetConnectionString("Agenda")
+    ?? throw new InvalidOperationException("Configure ConnectionStrings:Agenda (dev: user-secrets; produção: variável ConnectionStrings__Agenda).");
 builder.Services.AddDbContext<AgendaDbContext>( options => options.UseNpgsql( conn ) );
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
 builder.Services.AddScoped<IDisponibilidadeLeitura, DisponibilidadeLeitura>();
@@ -32,7 +35,15 @@ builder.Services.AddScoped<IServicoRepositorio, ServicoRepositorio>();
 builder.Services.AddScoped<IProfissionalRepositorio, ProfissionalRepositorio>();
 builder.Services.AddScoped<GestaoServicos>();
 builder.Services.AddScoped<GestaoProfissionais>();
-var jwt = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()!;
+// Issuer, Audience e Expiration ficam no appsettings.json (valem em qualquer ambiente).
+// A Key é segredo: dev usa user-secrets, produção usa a variável JwtSettings__Key.
+var jwt = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()
+    ?? throw new InvalidOperationException("Seção JwtSettings não encontrada no appsettings.json.");
+// HMAC-SHA256 exige chave de pelo menos 256 bits (32 bytes). Chave curta = token fácil de forjar.
+if (Encoding.UTF8.GetByteCount(jwt.Key) < 32)
+{
+    throw new InvalidOperationException("JwtSettings:Key ausente ou curta (mínimo 32 bytes). Dev: user-secrets; produção: variável JwtSettings__Key.");
+}
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
 {
@@ -47,12 +58,19 @@ builder.Services.AddAuthorization();
 var origens = builder.Configuration.GetSection("Cors:Origens").Get<string[]>() ?? ["http://localhost:5173"];
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origens).AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddSingleton(TimeProvider.System);
+
+// Em produção a API fica atrás do Caddy, que recebe o HTTPS e repassa em HTTP.
+// Sem isso, a API acha que a requisição veio em HTTP e o UseHttpsRedirection entra em loop.
+// Limpar as listas confia no cabeçalho de qualquer origem: seguro só porque a porta da API
+// não é publicada no compose de produção (só o Caddy alcança a API).
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+});
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
-
-
-
-
 
 var app = builder.Build();
 
@@ -68,28 +86,11 @@ if (app.Environment.IsDevelopment())
     await SeedDesenvolvimento.Executar(scope.ServiceProvider.GetRequiredService<AgendaDbContext>(), senhaDev);
 }
 
+app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseExceptionHandler();
 app.UseCors();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -102,7 +103,3 @@ app.MapGestao();
 app.MapProfissional();
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
