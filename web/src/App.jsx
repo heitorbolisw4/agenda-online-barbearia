@@ -3,7 +3,6 @@ import Reservar from './publica/Reservar.jsx'
 import AgendaDoDia from './barbeiro/AgendaDoDia.jsx'
 import Entrar from './barbeiro/Entrar.jsx'
 import Gestao from './proprietario/Gestao.jsx'
-import { DADOS_FALSOS } from './proprietario/fonte.js'
 import { sessao } from './api.js'
 
 // Três endereços, sem link entre eles:
@@ -49,12 +48,10 @@ export default function App() {
   // Esconder aqui é conforto; quem protege de verdade é a API (401 sem token).
   const painel = logado ? <AgendaDoDia /> : <Entrar />
 
-  // Gestão: precisa de login com papel Proprietario. Com dados de exemplo, abre direto.
+  // Gestão: precisa de login com papel Proprietario.
   let gestao = <Gestao />
-  if (!DADOS_FALSOS) {
-    if (!logado) gestao = <Entrar titulo="Área do proprietário" />
-    else if (sessao.papel() !== 'Proprietario') gestao = <SoProprietario />
-  }
+  if (!logado) gestao = <Entrar titulo="Área do proprietário" />
+  else if (sessao.papel() !== 'Proprietario') gestao = <SoProprietario />
 
   const telas = { painel, gestao, publica: <Reservar /> }
 
