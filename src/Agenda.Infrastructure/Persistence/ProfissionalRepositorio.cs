@@ -31,4 +31,10 @@ public class ProfissionalRepositorio(AgendaDbContext db) : IProfissionalReposito
     {
         await db.SaveChangesAsync();
     }
+
+    public void AdicionarExpediente(PeriodoExpediente expediente)
+    {
+        db.Expedientes.Add(expediente);
+
+    }
 }

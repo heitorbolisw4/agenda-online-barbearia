@@ -22,6 +22,16 @@ public class GestaoProfissionais(IProfissionalRepositorio profissionalRepositori
         var hashSenha = authService.Hash(senha);
         var profissional = Profissional.Criar(nome, login, hashSenha);
         profissionalRepositorio.Adicionar(profissional);
+        // Segunda a sábado, 09:00 às 20:00.
+        for (var dia = DayOfWeek.Monday; dia <= DayOfWeek.Saturday; dia++)
+        {
+            
+            var inicio = new TimeOnly(9, 0);
+            var fim = new TimeOnly(20, 0);
+            var expediente = PeriodoExpediente.Criar(profissional.Id, dia, inicio, fim);
+            profissionalRepositorio.AdicionarExpediente(expediente);
+
+        }
         await profissionalRepositorio.Salvar();
         return profissional;
     }

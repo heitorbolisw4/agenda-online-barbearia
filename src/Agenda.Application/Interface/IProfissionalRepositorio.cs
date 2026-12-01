@@ -10,4 +10,5 @@ public interface IProfissionalRepositorio
     Task<Profissional?> BuscarPorId(Guid profissionalId);
     Task Salvar();
     Task<bool> LoginExiste(string login);
+    void AdicionarExpediente(PeriodoExpediente expediente);
 }

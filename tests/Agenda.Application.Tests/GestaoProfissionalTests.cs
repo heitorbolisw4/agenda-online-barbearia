@@ -47,6 +47,17 @@ public class GestaoProfissionalTests
         Assert.Equal("hash-senha123", criado.SenhaHash);
         
     }
+    [Fact]
+    public async Task Criar_Profissional_RetornaExpediente()
+    {
+        var authFake = new AuthFake();
+        var repoFake = new ProfissionalFake();
+        var gestao = new GestaoProfissionais(repoFake, authFake);
+        var profissional = await gestao.Criar("Joao Oliveira", "joao1", "senha123");
+        Assert.Equal(6, repoFake.Expedientes.Count);
+        Assert.All(repoFake.Expedientes, e => Assert.Equal(profissional.Id, e.ProfissionalId));
+        Assert.DoesNotContain(repoFake.Expedientes, e => e.DiaSemana == DayOfWeek.Sunday);
+    }
 
 
 
@@ -56,6 +67,7 @@ public class GestaoProfissionalTests
     internal class ProfissionalFake : IProfissionalRepositorio
     {
         public int VezesSalvou = 0;
+        public List<PeriodoExpediente> Expedientes { get; } = new();
         public List<Profissional> Profissionais {get;set;} = [];
         public Task<Profissional?> BuscarPorId(Guid profissionalId)
         {
@@ -83,6 +95,11 @@ public class GestaoProfissionalTests
         {
             VezesSalvou += 1;
             return Task.CompletedTask;
+        }
+
+        public void AdicionarExpediente(PeriodoExpediente expediente)
+        {
+            Expedientes.Add(expediente);
         }
     }
 
