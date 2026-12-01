@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { sessao } from '../api.js'
-import { DADOS_FALSOS } from './fonte.js'
 import Servicos from './Servicos.jsx'
 import Barbeiros from './Barbeiros.jsx'
 
@@ -10,10 +9,6 @@ export default function Gestao() {
 
   return (
     <div className="fluxo">
-      {DADOS_FALSOS && (
-        <p className="aviso">Dados de exemplo. Nada aqui vai para o banco; recarregar a página desfaz tudo.</p>
-      )}
-
       <section className="cartao">
         {sessao.nome() && (
           <div className="quem-logou">

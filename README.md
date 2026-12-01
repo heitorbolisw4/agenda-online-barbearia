@@ -205,8 +205,6 @@ O front usa React + Vite. A área pública fica em `web/src/publica/`, o painel 
 
 Endereços: o cliente usa `http://localhost:5173/`. O barbeiro usa `http://localhost:5173/#/painel` e entra com login e senha. O proprietário usa `http://localhost:5173/#/gestao`. Não há link de um para o outro.
 
-Enquanto as rotas `/gestao` não existem no back, ponha `VITE_GESTAO_FALSA=true` no `web/.env.local`: a gestão abre com dados de exemplo, sem login.
-
 ### 1. Instale as ferramentas
 
 | Ferramenta | Para quê | Como conferir |

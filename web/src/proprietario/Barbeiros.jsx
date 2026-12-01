@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { gestao } from './fonte.js'
+import { apiGestao as gestao } from '../api.js'
 
 const VAZIO = { nome: '', login: '', senha: '' }
 
