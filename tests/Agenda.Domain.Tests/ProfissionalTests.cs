@@ -37,4 +37,22 @@ public class ProfissionalTests
         var profissional = Profissional.Criar("  Barbeiro 1 ", "barbeiro1", "senha-falsa", PapelUser.Proprietario);
         Assert.Equal(PapelUser.Proprietario, profissional.Papel);
     }
+
+    [Fact]
+    public void Desativar_Proprietario_LancaDomainException()
+    {
+        var profissional = Profissional.Criar("  Barbeiro 1 ", "barbeiro1", "senha-falsa", PapelUser.Proprietario);
+        Assert.Throws<DomainException>(() => profissional.Desativar());
+        Assert.True(profissional.Ativo);
+    
+    }
+
+    [Fact]
+    public void Desativar_BarbeiroComum_FicaInativo()
+    {
+        var profissional = Profissional.Criar("  Barbeiro 1 ", "barbeiro1", "senha-falsa");
+        profissional.Desativar();
+        Assert.False(profissional.Ativo);
+    
+    }
 }

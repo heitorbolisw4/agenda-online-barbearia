@@ -50,4 +50,17 @@ public class Profissional
             throw new DomainException("Voce deve informar um login valido");
         }
     }
+
+    public void Desativar()
+    {
+        if(Papel == PapelUser.Proprietario)
+        {
+            throw new DomainException("O Proprietario não pode ser desativado");
+        }
+        Ativo = false;
+    }
+    public void Ativar()
+    {
+        Ativo = true;
+    }
 }
