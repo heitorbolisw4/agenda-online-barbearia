@@ -74,16 +74,26 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// Migra o banco e cria o primeiro proprietário (se configurado e se ainda não existir).
+// Produção: variáveis ProprietarioInicial__Nome, ProprietarioInicial__Login e ProprietarioInicial__Senha.
+// Depois que ele existe, essas variáveis podem sair do servidor.
+using (var scope = app.Services.CreateScope())
 {
-    app.MapOpenApi();
+    var db = scope.ServiceProvider.GetRequiredService<AgendaDbContext>();
+    var proprietario = app.Configuration.GetSection("ProprietarioInicial").Get<ProprietarioInicial>();
+    if (await InicializacaoBanco.Executar(db, proprietario))
+    {
+        app.Logger.LogInformation("Proprietário inicial '{Login}' criado.", proprietario!.Login);
+    }
 
-    // Banco vazio na máquina local? Cria barbeiros, serviços e expedientes de exemplo.
-    using var scope = app.Services.CreateScope();
-    var senhaDev = app.Configuration["Seed:SenhaDev"] ?? throw new InvalidOperationException("Configure Seed:SenhaDev no user-secrets");
+    if (app.Environment.IsDevelopment())
+    {
+        app.MapOpenApi();
 
-    await SeedDesenvolvimento.Executar(scope.ServiceProvider.GetRequiredService<AgendaDbContext>(), senhaDev);
+        // Banco vazio na máquina local? Cria barbeiros, serviços e expedientes de exemplo.
+        var senhaDev = app.Configuration["Seed:SenhaDev"] ?? throw new InvalidOperationException("Configure Seed:SenhaDev no user-secrets");
+        await SeedDesenvolvimento.Executar(db, senhaDev);
+    }
 }
 
 app.UseForwardedHeaders();
