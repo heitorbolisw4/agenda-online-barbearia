@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17
+    image: postgres:18   # mesma versão do teste de integração
     environment:
       POSTGRES_DB: agenda
       POSTGRES_USER: agenda
@@ -8,6 +8,8 @@ services:
     ports:
       - "127.0.0.1:5432:5432"          # só o seu PC acessa
     volumes:
-      - pgdata:/var/lib/postgresql/data  # dados sobrevivem ao desligar
+      # O 18 guarda os dados em /var/lib/postgresql/18/docker, então monta a pasta de cima.
+      # Volume novo (pgdata18): o 18 não lê os dados do 17, que ficam no volume antigo.
+      - pgdata18:/var/lib/postgresql  # dados sobrevivem ao desligar
 volumes:
-  pgdata:
+  pgdata18:
