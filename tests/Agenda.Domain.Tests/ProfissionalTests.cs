@@ -48,7 +48,7 @@ public class ProfissionalTests
     }
 
     [Fact]
-    public void Desativar_BarbeiroComum_ResultadoEsperado()
+    public void Desativar_BarbeiroComum_FicaInativo()
     {
         var profissional = Profissional.Criar("  Barbeiro 1 ", "barbeiro1", "senha-falsa");
         profissional.Desativar();
