@@ -32,17 +32,21 @@ Legenda: ✅ na `main` · 🚧 planejado, ainda não está na `main`
 | Application: casos de uso (horários livres, agendar, cancelar, agenda do dia) | ✅ |
 | Infrastructure: PostgreSQL + Entity Framework Core (com trava contra reserva dupla) | ✅ |
 | API: `/servicos`, `/profissionais`, `/disponibilidade`, `/agendamentos`, agenda do dia, cancelar | ✅ |
-| Login do barbeiro e do proprietário | 🚧 |
-| Front-end React em `web/`: reservar e painel do barbeiro | ✅ (gestão do proprietário 🚧) |
-| Testes de integração contra PostgreSQL | 🚧 (só o teste vazio de exemplo) |
+| Login do barbeiro e do proprietário (JWT, papel `Proprietario`, limite de 5 tentativas por minuto) | ✅ |
+| Gestão do proprietário: serviços e barbeiros (`/gestao/...`) | ✅ |
+| Front-end React em `web/`: reservar, painel do barbeiro e gestão do proprietário | ✅ |
+| Testes de integração contra PostgreSQL real (reserva simultânea, inicialização do banco) | ✅ (precisa do Docker rodando) |
+| Deploy: Docker + Caddy com HTTPS, migração automática e backup diário (`deploy/`) | ✅ |
+| Concluir atendimento e "não compareceu" no painel | 🚧 |
 
 ## Stack
 
 | Parte | Tecnologia |
 | --- | --- |
 | Back-end | .NET 10 (ASP.NET Core Web API) |
-| Banco | PostgreSQL + Entity Framework Core 🚧 |
-| Front-end | React, na pasta `web/` 🚧 |
+| Banco | PostgreSQL 18 + Entity Framework Core |
+| Front-end | React + Vite, na pasta `web/` |
+| Deploy | Docker Compose + Caddy (HTTPS automático) |
 | Testes | xUnit |
 | CI | GitHub Actions |
 
@@ -56,8 +60,10 @@ src/
   Agenda.Web/             API HTTP; liga todas as peças no Program.cs
 tests/
   Agenda.Domain.Tests/        testes das regras puras, sem banco
-  Agenda.Integration.Tests/   testes contra PostgreSQL de verdade 🚧
-web/                      front-end React 🚧
+  Agenda.Application.Tests/   testes dos casos de uso, com fakes
+  Agenda.Integration.Tests/   testes contra PostgreSQL de verdade (Testcontainers)
+web/                      front-end React
+deploy/                   Docker, Caddy e backup de produção (ver deploy/README.md)
 ```
 
 **Regra:** as dependências apontam para dentro. O `Domain` não conhece banco nem web.
@@ -88,7 +94,7 @@ Você mexe só em `web/`. Não mexe em `src/` nem em `tests/`.
 
 O front fala com o back **só pela API HTTP**. Se faltar um endpoint, peça ao time de back em vez de escrever código em `src/`.
 
-Divisão planejada dentro de `web/` 🚧:
+Divisão dentro de `web/`:
 
 | Área | O que tem |
 | --- | --- |
@@ -107,7 +113,7 @@ Cada área fica em sua própria pasta dentro de `web/src/`. Assim, duas pessoas 
 | Git | baixar e enviar código | `git --version` |
 | .NET SDK **10.0.400** ou mais novo da linha 10.0.4xx | compilar e rodar | `dotnet --version` |
 | Editor: VS Code (com a extensão C# Dev Kit), Visual Studio 2026 ou Rider | escrever código | — |
-| PostgreSQL 🚧 | banco de dados | `psql --version` |
+| Docker Desktop | sobe o PostgreSQL e roda os testes de integração | `docker --version` |
 
 No Windows, dá para instalar o SDK pelo terminal:
 
@@ -139,17 +145,39 @@ Para rodar só um projeto de teste:
 dotnet test tests/Agenda.Domain.Tests
 ```
 
-### 4. Suba a API
+### 4. Suba o banco e configure os segredos
+
+O PostgreSQL roda no Docker, pelo `compose.yaml` da raiz:
+
+```bash
+docker compose up -d
+```
+
+Os segredos ficam fora do Git, com `dotnet user-secrets`. Sem eles a API não sobe:
+
+```powershell
+dotnet user-secrets init --project src/Agenda.Web
+dotnet user-secrets set "ConnectionStrings:Agenda" "Host=localhost;Database=agenda;Username=agenda;Password=agenda_dev" --project src/Agenda.Web
+
+# senha dos usuários de exemplo que o seed cria (barbeiro1 a barbeiro4 e um proprietário)
+dotnet user-secrets set "Seed:SenhaDev" "ESCOLHA_UMA_SENHA" --project src/Agenda.Web
+
+# chave que assina o token do login: aleatória, gerada na hora (mínimo 32 bytes)
+$b = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+dotnet user-secrets set "JwtSettings:Key" ([Convert]::ToBase64String($b)) --project src/Agenda.Web
+```
+
+### 5. Suba a API
 
 ```bash
 dotnet run --project src/Agenda.Web
 ```
 
-A API sobe em `http://localhost:5195`.
+Ao subir, a API aplica as migrações sozinha e, em Development, cria os dados de exemplo num banco vazio. Não precisa rodar `dotnet ef database update`.
 
-Para testar se está viva, abra no navegador:
+A API responde em `http://localhost:5195`. Para conferir, abra:
 
-- `http://localhost:5195/weatherforecast` (endpoint de exemplo)
+- `http://localhost:5195/servicos` (lista os serviços de exemplo)
 - `http://localhost:5195/openapi/v1.json` (documentação da API, só em desenvolvimento)
 
 Para usar HTTPS (`https://localhost:7092`), confie no certificado de desenvolvimento uma vez e rode com o perfil `https`:
@@ -159,38 +187,6 @@ dotnet dev-certs https --trust
 dotnet run --project src/Agenda.Web --launch-profile https
 ```
 
-### 5. Configure o banco 🚧
-
-Ainda não está na `main`. O plano:
-
-1. Instalar o PostgreSQL e criar um banco local chamado `agenda`.
-2. Guardar a connection string fora do Git, com `dotnet user-secrets`:
-
-   ```bash
-   dotnet user-secrets init --project src/Agenda.Web
-   dotnet user-secrets set "ConnectionStrings:Agenda" "Host=localhost;Database=agenda;Username=postgres;Password=SUA_SENHA" --project src/Agenda.Web
-   ```
-
-   O login do barbeiro precisa de mais 2 segredos (sem eles a API não sobe):
-
-   ```powershell
-   # senha dos barbeiros de exemplo (barbeiro1 a barbeiro4) que o seed cria
-   dotnet user-secrets set "Seed:SenhaDev" "ESCOLHA_UMA_SENHA" --project src/Agenda.Web
-
-   # chave que assina o token do login: aleatória, gerada na hora
-   $b = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
-   dotnet user-secrets set "JwtSettings:Key" ([Convert]::ToBase64String($b)) --project src/Agenda.Web
-   ```
-
-3. Instalar a ferramenta do EF Core e criar as tabelas:
-
-   ```bash
-   dotnet tool install --global dotnet-ef
-   dotnet ef database update --project src/Agenda.Infrastructure --startup-project src/Agenda.Web
-   ```
-
-Os nomes exatos (chave da connection string, projeto das migrations) são confirmados no PR que trouxer o banco.
-
 ### Problemas comuns
 
 | Erro | Causa provável |
@@ -198,6 +194,9 @@ Os nomes exatos (chave da connection string, projeto das migrations) são confir
 | `A compatible .NET SDK was not found` | SDK diferente do `global.json`. Instale o 10.0.4xx. |
 | `address already in use` na porta 5195 | Outra instância da API está rodando. Feche o outro terminal. |
 | Navegador reclama do certificado em `https` | Rode `dotnet dev-certs https --trust`. |
+| `JwtSettings:Key ausente ou curta` ou `Configure ConnectionStrings:Agenda` | Falta segredo. Refaça o passo 4. |
+| `28P01` / autenticação falhou no Postgres | Um PostgreSQL instalado no Windows está ocupando a porta 5432. Pare o serviço `postgresql-*`. |
+| Testes de integração falham com erro de Docker | Abra o Docker Desktop antes do `dotnet test`. |
 
 ## Como rodar o Front-end
 
