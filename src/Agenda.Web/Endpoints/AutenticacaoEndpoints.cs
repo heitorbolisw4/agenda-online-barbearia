@@ -10,7 +10,8 @@ public static class AutenticacaoEndpoints
 {
     public static IEndpointRouteBuilder MapAutenticacao(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/login", Login);
+        // Limite de tentativas por IP (política "login" no Program.cs): freia quem tenta adivinhar senha.
+        app.MapPost("/login", Login).RequireRateLimiting("login");
         return app;
     }
 

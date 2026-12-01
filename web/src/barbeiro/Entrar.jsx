@@ -17,7 +17,12 @@ export default function Entrar({ titulo = 'Área do barbeiro' }) {
       sessao.entrar(token)
     } catch (e) {
       // 401 = login ou senha errados. A API não diz qual dos dois, de propósito.
-      setErro(e.status === 401 ? 'Login ou senha incorretos.' : 'Não foi possível falar com a API. Ela está rodando?')
+      // 429 = muitas tentativas seguidas; a API libera de novo em até 1 minuto.
+      const mensagens = {
+        401: 'Login ou senha incorretos.',
+        429: 'Muitas tentativas. Espere 1 minuto e tente de novo.',
+      }
+      setErro(mensagens[e.status] ?? 'Não foi possível falar com a API. Ela está rodando?')
     } finally {
       setEnviando(false)
     }
