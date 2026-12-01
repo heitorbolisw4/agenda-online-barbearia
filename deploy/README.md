@@ -29,14 +29,44 @@ Ver os logs: `docker compose -f deploy/compose.prod.yaml logs -f api`
 
 ## Backup
 
-Dump diário, guardado **fora da VPS**. Se a VPS morrer, o backup não pode morrer junto.
+O `deploy/backup.sh` gera um dump do banco em `~/backups`, guarda os últimos 14 dias e, se configurado, copia para fora da VPS.
+**Fora da VPS é o que importa:** se a VPS morrer ou for reinstalada, o que está nela morre junto.
+
+### 1. Testar na mão
 
 ```bash
-docker compose -f deploy/compose.prod.yaml exec -T db pg_dump -U agenda -Fc agenda > agenda-$(date +%F).dump
+cd ~/agenda && ./deploy/backup.sh
+ls -l ~/backups
 ```
 
-Restaurar (teste isso pelo menos uma vez):
+### 2. Agendar todo dia às 3h
+
+`crontab -e` e adicione a linha:
+
+```
+0 3 * * * $HOME/agenda/deploy/backup.sh >> $HOME/backups/backup.log 2>&1
+```
+
+### 3. Copiar para o Google Drive (rclone)
+
+1. Na VPS: `sudo apt install -y rclone`.
+2. `rclone config` → `n` (novo) → nome `gdrive` → tipo `drive` → deixe o resto no padrão.
+   Quando perguntar "Use web browser to automatically authenticate?", responda **n**: a VPS não tem navegador.
+3. O rclone mostra um comando `rclone authorize "drive" ...`. Rode esse comando no **seu PC**
+   (baixe o rclone para Windows em rclone.org/downloads), faça login no Google e cole o token de volta na VPS.
+4. Teste: `rclone mkdir gdrive:agenda-backups && rclone ls gdrive:agenda-backups`.
+5. No cron, defina o destino antes do script:
+
+```
+0 3 * * * RCLONE_DESTINO=gdrive:agenda-backups $HOME/agenda/deploy/backup.sh >> $HOME/backups/backup.log 2>&1
+```
+
+### Restaurar
+
+Teste pelo menos uma vez. Backup que nunca foi restaurado é só esperança.
 
 ```bash
-docker compose -f deploy/compose.prod.yaml exec -T db pg_restore -U agenda -d agenda --clean < agenda-AAAA-MM-DD.dump
+cd ~/agenda
+docker compose -f deploy/compose.prod.yaml --env-file deploy/.env exec -T db \
+  pg_restore -U agenda -d agenda --clean --if-exists < ~/backups/agenda-AAAA-MM-DD-HHMM.dump
 ```
