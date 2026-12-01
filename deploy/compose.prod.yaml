@@ -1,0 +1,54 @@
+# Produção: Postgres + API + Caddy (front e HTTPS).
+# Na VPS, dentro da pasta do repositório:
+#   cp deploy/.env.example deploy/.env   (e preencha)
+#   docker compose -f deploy/compose.prod.yaml --env-file deploy/.env up -d --build
+#
+# Só o Caddy publica porta (80 e 443). Banco e API ficam na rede interna do Docker.
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agenda
+      POSTGRES_USER: agenda
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?preencha POSTGRES_PASSWORD no deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agenda -d agenda"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Agenda: Host=db;Database=agenda;Username=agenda;Password=${POSTGRES_PASSWORD}
+      JwtSettings__Key: ${JWT_KEY:?preencha JWT_KEY no deploy/.env}
+      ProprietarioInicial__Nome: ${PROPRIETARIO_NOME:-}
+      ProprietarioInicial__Login: ${PROPRIETARIO_LOGIN:-}
+      ProprietarioInicial__Senha: ${PROPRIETARIO_SENHA:-}
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DOMINIO: ${DOMINIO:?preencha DOMINIO no deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data   # certificados: se perder, o Caddy pede de novo
+
+volumes:
+  pgdata:
+  caddy_data:
