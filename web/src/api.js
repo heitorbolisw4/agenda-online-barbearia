@@ -84,6 +84,9 @@ export const api = {
   cancelar: (id, motivo) =>
     chamar(`/agendamentos/${id}/cancelar`, { method: 'POST', body: JSON.stringify({ motivo }) }),
   concluir: (id) => chamar(`/agendamentos/${id}/concluir`, { method: 'POST' }),
+  // Link privado do cliente: o token é a chave, sem login.
+  reservaPorLink: (token) => chamar(`/reservas/${encodeURIComponent(token)}`),
+  cancelarPorLink: (token) => chamar(`/reservas/${encodeURIComponent(token)}/cancelar`, { method: 'POST' }),
   // Reserva interna (cliente ligou ou chegou). O barbeiro vem do token, não do corpo.
   reservaInterna: (dados) => chamar('/minha-agenda/reservas', { method: 'POST', body: JSON.stringify(dados) }),
 }
@@ -110,6 +113,17 @@ export function somarDias(data, dias) {
   const d = new Date(data + 'T12:00:00Z')
   d.setUTCDate(d.getUTCDate() + dias)
   return d.toISOString().slice(0, 10)
+}
+
+// Endereço que o cliente guarda. O token vai depois do #: essa parte nunca é enviada
+// ao servidor do site nem vazada no Referer, então não aparece em log de acesso.
+export function linkDaReserva(token) {
+  return `${window.location.origin}${window.location.pathname}#/reserva/${token}`
+}
+
+// "2026-12-03T13:00:00Z" → "2026-12-03" no fuso da barbearia.
+export function diaEmSaoPaulo(iso) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: FUSO }).format(new Date(iso))
 }
 
 export function hora(iso) {

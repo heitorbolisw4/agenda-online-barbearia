@@ -5,9 +5,12 @@ using Agenda.Domain;
 
 namespace Agenda.Application;
 
+// Token = segredo do link privado do cliente. Só existe aqui, na resposta da criação.
+public record ReservaCriada(Agendamento Agendamento, string Token);
+
 public class CriarAgendamento(IDisponibilidadeLeitura leitura, ConsultarHorariosLivres consulta, IAgendamentoEscrita escrita)
 {
-    public async Task<Agendamento> Executar(Guid profissionalId, Guid servicoId, DateTimeOffset inicio, string clienteNome, string clienteTelefone, Origem origem = Origem.Web)
+    public async Task<ReservaCriada> Executar(Guid profissionalId, Guid servicoId, DateTimeOffset inicio, string clienteNome, string clienteTelefone, Origem origem = Origem.Web)
     {
         var servico = await leitura.ObterServico(servicoId) ?? throw new NotFoundException("Servico Inexistente");
 
@@ -26,8 +29,11 @@ public class CriarAgendamento(IDisponibilidadeLeitura leitura, ConsultarHorarios
 
         var agendamento = Agendamento.Criar(profissionalId, servicoId, servico.Nome, servico.DuracaoMin, clienteNome, clienteTelefone, inicio, origem);
 
+        // Gera antes de gravar: o hash vai junto no mesmo INSERT.
+        var token = agendamento.GerarTokenAcesso();
+
         await escrita.AdicionarAgendamento(agendamento);
-        return agendamento;
+        return new ReservaCriada(agendamento, token);
 
     }
 }

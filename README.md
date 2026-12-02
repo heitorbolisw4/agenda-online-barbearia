@@ -32,6 +32,7 @@ Legenda: ✅ na `main` · 🚧 planejado, ainda não está na `main`
 | Application: casos de uso (horários livres, agendar, cancelar, agenda do dia) | ✅ |
 | Infrastructure: PostgreSQL + Entity Framework Core (com trava contra reserva dupla) | ✅ |
 | API: `/servicos`, `/profissionais`, `/disponibilidade`, `/agendamentos`, agenda do dia, cancelar | ✅ |
+| Link privado do cliente: `GET /reservas/{token}` e `POST /reservas/{token}/cancelar` | ✅ |
 | Login do barbeiro e do proprietário (JWT, papel `Proprietario`, limite de 5 tentativas por minuto) | ✅ |
 | Gestão do proprietário: serviços e barbeiros (`/gestao/...`) | ✅ |
 | Front-end React em `web/`: reservar, painel do barbeiro e gestão do proprietário | ✅ |
@@ -203,6 +204,8 @@ dotnet run --project src/Agenda.Web --launch-profile https
 O front usa React + Vite. A área pública fica em `web/src/publica/`, o painel do barbeiro em `web/src/barbeiro/` e a gestão do proprietário em `web/src/proprietario/`.
 
 Endereços: o cliente usa `http://localhost:5173/`. O barbeiro usa `http://localhost:5173/#/painel` e entra com login e senha. O proprietário usa `http://localhost:5173/#/gestao`. Não há link de um para o outro.
+
+Link privado do cliente: ao confirmar a reserva, a tela mostra `http://localhost:5173/#/reserva/<token>`. Com ele o cliente vê a reserva e cancela (antes do horário), sem login. O banco guarda só o hash do token.
 
 ### 1. Instale as ferramentas
 

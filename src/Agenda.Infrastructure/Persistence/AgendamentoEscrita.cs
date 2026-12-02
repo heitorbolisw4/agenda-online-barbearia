@@ -27,6 +27,9 @@ public class AgendamentoEscrita(AgendaDbContext db) : IAgendamentoEscrita
     public Task<Agendamento?> ObterPorId(Guid id)
         => db.Agendamentos.FirstOrDefaultAsync(a => a.Id == id);
 
+    public Task<Agendamento?> ObterPorTokenHash(string tokenHash)
+        => db.Agendamentos.FirstOrDefaultAsync(a => a.TokenHash == tokenHash);
+
     public Task Salvar()
         => db.SaveChangesAsync();
 }

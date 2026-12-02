@@ -28,6 +28,7 @@ builder.Services.AddScoped<ConsultarHorariosLivres>();
 builder.Services.AddScoped<IAgendamentoEscrita, AgendamentoEscrita>();
 builder.Services.AddScoped<CriarAgendamento>();
 builder.Services.AddScoped<CancelarAgendamento>();
+builder.Services.AddScoped<ReservaPorLink>();
 builder.Services.AddScoped<ConcluirAgendamento>();
 builder.Services.AddScoped<ICatalogoLeitura, CatalogoLeitura>();
 builder.Services.AddScoped<ListarAgendaDoDia>();
