@@ -37,6 +37,8 @@ builder.Services.AddScoped<IServicoRepositorio, ServicoRepositorio>();
 builder.Services.AddScoped<IProfissionalRepositorio, ProfissionalRepositorio>();
 builder.Services.AddScoped<GestaoServicos>();
 builder.Services.AddScoped<GestaoProfissionais>();
+// Singleton: a contagem de senhas erradas precisa sobreviver entre uma requisição e outra.
+builder.Services.AddSingleton<TentativasLogin>();
 // Issuer, Audience e Expiration ficam no appsettings.json (valem em qualquer ambiente).
 // A Key é segredo: dev usa user-secrets, produção usa a variável JwtSettings__Key.
 var jwt = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()
@@ -71,7 +73,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
     o.KnownIPNetworks.Clear();
     o.KnownProxies.Clear();
 });
-// /login: no máximo 5 tentativas por minuto por IP. Passou disso, 429 até a janela virar.
+// /login: no máximo 5 requisições por minuto por IP (certas ou erradas). Passou disso, 429 até a janela virar.
+// Janela fixa só freia rajada; quem bloqueia senha errada de verdade é o TentativasLogin.
 // O IP vem do X-Forwarded-For (UseForwardedHeaders), senão todo mundo seria o IP do Caddy.
 builder.Services.AddRateLimiter(o =>
 {
