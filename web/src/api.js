@@ -77,6 +77,7 @@ export const api = {
   minhaAgenda: (data) => chamar(`/minha-agenda?data=${data}&incluirCancelados=true`),
   cancelar: (id, motivo) =>
     chamar(`/agendamentos/${id}/cancelar`, { method: 'POST', body: JSON.stringify({ motivo }) }),
+  concluir: (id) => chamar(`/agendamentos/${id}/concluir`, { method: 'POST' }),
 }
 
 // Gestão do proprietário (contrato combinado com o back: rotas em /gestao).

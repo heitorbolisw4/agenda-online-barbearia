@@ -36,6 +36,7 @@ input, select { font: inherit; background: var(--fundo); color: var(--texto); pa
 .agenda .motivo > span { display: inline-block; }
 .agenda .quem { display: flex; flex-direction: column; }
 .agenda .horario { font-variant-numeric: tabular-nums; font-weight: 600; }
+.agenda .acoes { display: flex; gap: 6px; }
 .agenda .status { font-size: .8rem; color: var(--mudo); }
 @media (max-width: 480px) {
   .agenda li { grid-template-columns: auto 1fr; }
