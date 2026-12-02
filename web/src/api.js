@@ -75,7 +75,8 @@ export const api = {
   reservar: (dados) => chamar('/agendamentos', { method: 'POST', body: JSON.stringify(dados) }),
   entrar: (login, senha) => chamar('/login', { method: 'POST', body: JSON.stringify({ login, senha }) }),
   minhaAgenda: (data) => chamar(`/minha-agenda?data=${data}&incluirCancelados=true`),
-  cancelar: (id) => chamar(`/agendamentos/${id}/cancelar`, { method: 'POST' }),
+  cancelar: (id, motivo) =>
+    chamar(`/agendamentos/${id}/cancelar`, { method: 'POST', body: JSON.stringify({ motivo }) }),
 }
 
 // Gestão do proprietário (contrato combinado com o back: rotas em /gestao).

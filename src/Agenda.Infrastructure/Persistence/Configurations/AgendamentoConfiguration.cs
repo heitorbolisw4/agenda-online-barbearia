@@ -12,6 +12,7 @@ public class AgendamentoConfiguration : IEntityTypeConfiguration<Agendamento>
     {
         builder.Property( a => a.Status ).HasConversion<string>();
         builder.Property( a => a.Origem ).HasConversion<string>();
+        builder.Property( a => a.MotivoCancelamento ).HasMaxLength(Agendamento.MotivoMaxLength);
 
         // O Npgsql só grava "timestamp with time zone" em UTC (offset 0).
         // O cliente manda o horário em -03:00, então convertemos antes de gravar.

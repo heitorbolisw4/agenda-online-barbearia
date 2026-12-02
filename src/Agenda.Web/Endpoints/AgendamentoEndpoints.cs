@@ -12,8 +12,10 @@ public record AgendamentoResponse(Guid Id, Guid ProfissionalId, Guid ServicoId, 
         => new(a.Id, a.ProfissionalId, a.ServicoId, a.ServicoNome, a.Inicio, a.Fim, a.ClienteNome, a.Status.ToString());
 }
 
+public record CancelarAgendamentoRequest(string? Motivo);
+
 // Visão do barbeiro: inclui o telefone para ele chamar o cliente.
-public record ItemAgendaResponse(Guid Id, string ServicoNome, DateTimeOffset Inicio, DateTimeOffset Fim, string ClienteNome, string ClienteTelefone, string Status, string Origem);
+public record ItemAgendaResponse(Guid Id, string ServicoNome, DateTimeOffset Inicio, DateTimeOffset Fim, string ClienteNome, string ClienteTelefone, string Status, string Origem, string? MotivoCancelamento);
 
 public static class AgendamentoEndpoints
 {
@@ -37,13 +39,14 @@ public static class AgendamentoEndpoints
         return Results.Created($"/agendamentos/{a.Id}", AgendamentoResponse.De(a));
     }
 
-    public static async Task<IResult> Cancelar(Guid id, CancelarAgendamento cancelar, ClaimsPrincipal usuario)
+    public static async Task<IResult> Cancelar(Guid id, CancelarAgendamentoRequest? req, CancelarAgendamento cancelar, ClaimsPrincipal usuario)
     {
         if(!Guid.TryParse(usuario.FindFirstValue(ClaimTypes.NameIdentifier), out var profissionalId))
         {
             return Results.Unauthorized();
         }
-        var a = await cancelar.Executar(id, profissionalId);
+        // Sem corpo ou sem motivo: o Domain recusa e a API responde 422.
+        var a = await cancelar.Executar(id, profissionalId, req?.Motivo ?? "");
         return Results.Ok(AgendamentoResponse.De(a));
     }
 
@@ -56,6 +59,6 @@ public static class AgendamentoEndpoints
         
         var agenda = await listar.Executar(profissionalId, data, incluirCancelados);
         return Results.Ok(agenda.Select(a => new ItemAgendaResponse(
-            a.Id, a.ServicoNome, a.Inicio, a.Fim, a.ClienteNome, a.ClienteTelefone, a.Status.ToString(), a.Origem.ToString())));
+            a.Id, a.ServicoNome, a.Inicio, a.Fim, a.ClienteNome, a.ClienteTelefone, a.Status.ToString(), a.Origem.ToString(), a.MotivoCancelamento)));
     }
 }

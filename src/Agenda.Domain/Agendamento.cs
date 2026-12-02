@@ -7,6 +7,7 @@ namespace Agenda.Domain;
 public partial class Agendamento
 {
     public const int NomeMaxLength = 50;
+    public const int MotivoMaxLength = 200;
     private Agendamento(Guid profissionalId, Guid servicoId, string servicoNome, int duracaoMin, string clienteNome, string clienteTelefone, DateTimeOffset inicio, DateTimeOffset fim, Origem origem)
     {
 
@@ -34,6 +35,7 @@ public partial class Agendamento
     public StatusAgendamento Status { get; private set; } = StatusAgendamento.Confirmado;
     public Origem Origem { get; private set; }
     public DateTimeOffset? ChegadaEm { get; private set; }
+    public string? MotivoCancelamento { get; private set; }
     
     public string TokenHash { get; private set; }  = string.Empty;
     public Guid ChaveIdempotencia { get; private set; }
@@ -49,6 +51,23 @@ public partial class Agendamento
         var telefoneNormalizado = NormalizarTelefone(clienteTelefone);
         var fim = inicio.AddMinutes(duracaoMin);
         return new Agendamento(profissionalId, servicoId, servicoNome ,duracaoMin, nomeNormalizado, telefoneNormalizado, inicio, fim, origem);
+    }
+
+    // Cancelamento pelo painel: o barbeiro precisa dizer o motivo (RF-20).
+    // Valida o motivo antes de mudar o status, para não cancelar pela metade.
+    public void Cancelar(string motivo)
+    {
+        if (string.IsNullOrWhiteSpace(motivo))
+        {
+            throw new DomainException("Informe o motivo do cancelamento!");
+        }
+        var limpo = motivo.Trim();
+        if (limpo.Length > MotivoMaxLength)
+        {
+            throw new DomainException($"O motivo deve ter no maximo {MotivoMaxLength} caracteres");
+        }
+        Cancelar();
+        MotivoCancelamento = limpo;
     }
 
     public void Cancelar()

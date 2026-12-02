@@ -6,7 +6,7 @@ namespace Agenda.Application;
 
 public class CancelarAgendamento(IAgendamentoEscrita escrita)
 {
-    public async Task<Agendamento> Executar(Guid agendamentoId, Guid profissionalId)
+    public async Task<Agendamento> Executar(Guid agendamentoId, Guid profissionalId, string motivo)
     {
         var agendamento = await escrita.ObterPorId(agendamentoId);
         if(agendamento is null || agendamento.ProfissionalId != profissionalId)
@@ -16,8 +16,8 @@ public class CancelarAgendamento(IAgendamentoEscrita escrita)
         }
 
 
-        // A regra (só cancela se estiver Confirmado) mora no Domain.
-        agendamento.Cancelar();
+        // As regras (só cancela se estiver Confirmado, motivo obrigatório) moram no Domain.
+        agendamento.Cancelar(motivo);
 
         await escrita.Salvar();
         return agendamento;
