@@ -22,9 +22,16 @@ export default function AgendaDoDia() {
   }, [data, versao])
 
   async function cancelar(item) {
-    if (!window.confirm(`Cancelar ${item.servicoNome} de ${item.clienteNome} às ${hora(item.inicio)}?`)) return
+    // Motivo obrigatório (RF-20). null = barbeiro desistiu de cancelar.
+    const motivo = window.prompt(`Motivo do cancelamento de ${item.servicoNome} de ${item.clienteNome} às ${hora(item.inicio)}:`)
+    if (motivo === null) return
+    if (!motivo.trim()) {
+      setErro('Informe o motivo do cancelamento.')
+      return
+    }
+    setErro('')
     try {
-      await api.cancelar(item.id)
+      await api.cancelar(item.id, motivo.trim())
       carregar()
     } catch (e) {
       setErro(e.message)
@@ -67,6 +74,7 @@ export default function AgendaDoDia() {
                 <a className="mudo" href={`https://wa.me/55${a.clienteTelefone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
                   {a.clienteTelefone}
                 </a>
+                {a.motivoCancelamento && <span className="motivo"><span>Motivo: {a.motivoCancelamento}</span></span>}
               </span>
               <span className="status">{a.status}</span>
               {a.status === 'Confirmado' && <button onClick={() => cancelar(a)}>Cancelar</button>}

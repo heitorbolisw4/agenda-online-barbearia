@@ -55,6 +55,10 @@ namespace Agenda.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("Inicio")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("MotivoCancelamento")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("Origem")
                         .IsRequired()
                         .HasColumnType("text");

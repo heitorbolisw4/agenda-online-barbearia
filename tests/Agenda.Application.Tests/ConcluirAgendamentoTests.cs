@@ -21,7 +21,7 @@ public class ConcluirAgendamentoTests
         await escrita.AdicionarAgendamento(agendamento);
 
         var canc = new CancelarAgendamento(escrita);
-        await canc.Executar(agendamento.Id, agendamento.ProfissionalId);
+        await canc.Executar(agendamento.Id, agendamento.ProfissionalId, "Cliente pediu");
 
         var conc = new ConcluirAgendamento(escrita);
 
