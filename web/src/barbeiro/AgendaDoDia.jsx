@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, sessao, hojeEmSaoPaulo, somarDias, hora, dataPorExtenso } from '../api.js'
 
-// Painel do barbeiro: agenda de um dia, com opção de cancelar.
+// Painel do barbeiro: agenda de um dia, com opção de concluir ou cancelar.
 // Só aparece depois do login. A API descobre o barbeiro pelo token, não pela tela.
 export default function AgendaDoDia() {
   const [data, setData] = useState(hojeEmSaoPaulo())
@@ -37,6 +37,20 @@ export default function AgendaDoDia() {
       setErro(e.message)
     }
   }
+
+  async function concluir(item) {
+    if (!window.confirm(`Concluir ${item.servicoNome} de ${item.clienteNome} às ${hora(item.inicio)}?`)) return
+    setErro('')
+    try {
+      await api.concluir(item.id)
+      carregar()
+    } catch (e) {
+      setErro(e.message)
+    }
+  }
+
+  // Mesma regra do Domain: só conclui o que está Confirmado ou EmAtendimento.
+  const podeConcluir = (a) => a.status === 'Confirmado' || a.status === 'EmAtendimento'
 
   const ativos = agenda?.filter((a) => a.status !== 'Cancelado').length ?? 0
 
@@ -77,7 +91,11 @@ export default function AgendaDoDia() {
                 {a.motivoCancelamento && <span className="motivo"><span>Motivo: {a.motivoCancelamento}</span></span>}
               </span>
               <span className="status">{a.status}</span>
-              {a.status === 'Confirmado' && <button onClick={() => cancelar(a)}>Cancelar</button>}
+              {/* Um span só: a linha da agenda tem 4 colunas e os botões dividem a última. */}
+              <span className="acoes">
+                {podeConcluir(a) && <button onClick={() => concluir(a)}>Concluir</button>}
+                {a.status === 'Confirmado' && <button onClick={() => cancelar(a)}>Cancelar</button>}
+              </span>
             </li>
           ))}
         </ul>
