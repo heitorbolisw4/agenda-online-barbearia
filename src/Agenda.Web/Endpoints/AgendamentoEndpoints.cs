@@ -23,6 +23,7 @@ public static class AgendamentoEndpoints
     {
         app.MapPost("/agendamentos", Criar);
         app.MapPost("/agendamentos/{id:guid}/cancelar", Cancelar).RequireAuthorization();
+        app.MapPost("/agendamentos/{id:guid}/concluir", Concluir).RequireAuthorization();
         app.MapGet("/minha-agenda", AgendaDoDia).RequireAuthorization();
         return app;
     }
@@ -49,6 +50,17 @@ public static class AgendamentoEndpoints
         var a = await cancelar.Executar(id, profissionalId, req?.Motivo ?? "");
         return Results.Ok(AgendamentoResponse.De(a));
     }
+    public static async Task<IResult> Concluir(Guid id, ConcluirAgendamento concluir, ClaimsPrincipal usuario)
+    {
+        if(!Guid.TryParse(usuario.FindFirstValue(ClaimTypes.NameIdentifier), out var profissionalId))
+        {
+            return Results.Unauthorized();
+        }
+        var a = await concluir.Executar(id, profissionalId);
+        return Results.Ok(AgendamentoResponse.De(a));
+    }
+
+
 
     public static async Task<IResult> AgendaDoDia(ClaimsPrincipal usuario, DateOnly data, ListarAgendaDoDia listar, bool incluirCancelados = false)
     {
