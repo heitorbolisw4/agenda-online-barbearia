@@ -78,6 +78,14 @@ public partial class Agendamento
         }
         Status = StatusAgendamento.Cancelado;
     }
+    public void Concluir()
+    {
+        if( Status != StatusAgendamento.Confirmado && Status != StatusAgendamento.EmAtendimento)
+        {
+            throw new DomainException("O Agendamento não pode ser concluido!");
+        }
+        Status = StatusAgendamento.Concluido;
+    }
 
     private static void ValidProfissionalId(Guid profissionalId)
     {
@@ -154,6 +162,8 @@ public partial class Agendamento
         }
         return digits;
     }
+
+
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex MultipleSpaces();

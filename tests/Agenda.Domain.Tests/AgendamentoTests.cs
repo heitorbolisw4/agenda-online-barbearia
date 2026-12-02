@@ -150,6 +150,28 @@ public class AgendamentoTests
         Assert.Throws<DomainException>(() => agendamento.Cancelar());
     }
 
+    [Fact]
+    public void Concluir_Confirmado_FicaConcluido()
+    {
+        var agendamento = Agendamento.Criar(Guid.NewGuid(), Guid.NewGuid(), "Corte", 30, "Jose", "3499999999", Hora(9, 30),  Origem.Web);
+    
+        agendamento.Concluir();
+        Assert.Equal(StatusAgendamento.Concluido, agendamento.Status);
+    
+    
+    }
+
+    [Fact]
+    public void Concluir_Cancelado_LancaDomainException()
+    {
+        var agendamento = Agendamento.Criar(Guid.NewGuid(), Guid.NewGuid(), "Corte", 30, "Jose", "3499999999", Hora(9, 30),  Origem.Web);
+
+        agendamento.Cancelar();
+        Assert.Throws<DomainException>(() => agendamento.Concluir());
+    
+    
+    }
+
     [Theory]
     [InlineData(Origem.Web)]
     [InlineData(Origem.Interno)]
