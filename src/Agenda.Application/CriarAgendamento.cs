@@ -7,7 +7,7 @@ namespace Agenda.Application;
 
 public class CriarAgendamento(IDisponibilidadeLeitura leitura, ConsultarHorariosLivres consulta, IAgendamentoEscrita escrita)
 {
-    public async Task<Agendamento> Executar(Guid profissionalId, Guid servicoId, DateTimeOffset inicio, string clienteNome, string clienteTelefone)
+    public async Task<Agendamento> Executar(Guid profissionalId, Guid servicoId, DateTimeOffset inicio, string clienteNome, string clienteTelefone, Origem origem = Origem.Web)
     {
         var servico = await leitura.ObterServico(servicoId) ?? throw new NotFoundException("Servico Inexistente");
 
@@ -24,7 +24,7 @@ public class CriarAgendamento(IDisponibilidadeLeitura leitura, ConsultarHorarios
             throw new ConflictException("Horário Indisponível!");
         }
 
-        var agendamento = Agendamento.Criar(profissionalId, servicoId, servico.Nome, servico.DuracaoMin, clienteNome, clienteTelefone, inicio, Origem.Web);
+        var agendamento = Agendamento.Criar(profissionalId, servicoId, servico.Nome, servico.DuracaoMin, clienteNome, clienteTelefone, inicio, origem);
 
         await escrita.AdicionarAgendamento(agendamento);
         return agendamento;

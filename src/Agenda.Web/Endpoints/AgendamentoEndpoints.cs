@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Agenda.Application;
 using Agenda.Domain;
+using Agenda.Domain.Enum;
 
 namespace Agenda.Web.Endpoints;
 
@@ -11,6 +12,9 @@ public record AgendamentoResponse(Guid Id, Guid ProfissionalId, Guid ServicoId, 
     public static AgendamentoResponse De(Agendamento a)
         => new(a.Id, a.ProfissionalId, a.ServicoId, a.ServicoNome, a.Inicio, a.Fim, a.ClienteNome, a.Status.ToString());
 }
+
+// Reserva interna: o barbeiro vem do token, então o corpo não traz ProfissionalId.
+public record CriarReservaInternaRequest(Guid ServicoId, DateTimeOffset Inicio, string ClienteNome, string ClienteTelefone);
 
 public record CancelarAgendamentoRequest(string? Motivo);
 
@@ -25,6 +29,7 @@ public static class AgendamentoEndpoints
         app.MapPost("/agendamentos/{id:guid}/cancelar", Cancelar).RequireAuthorization();
         app.MapPost("/agendamentos/{id:guid}/concluir", Concluir).RequireAuthorization();
         app.MapGet("/minha-agenda", AgendaDoDia).RequireAuthorization();
+        app.MapPost("/minha-agenda/reservas", CriarInterna).RequireAuthorization();
         return app;
     }
 
@@ -36,6 +41,24 @@ public static class AgendamentoEndpoints
         }
 
         var a = await criar.Executar(req.ProfissionalId, req.ServicoId, req.Inicio, req.ClienteNome, req.ClienteTelefone);
+
+        return Results.Created($"/agendamentos/{a.Id}", AgendamentoResponse.De(a));
+    }
+
+    // Cliente ligou ou chegou na barbearia: o barbeiro reserva pelo painel.
+    // Mesma regra da reserva pública (horário livre + trava EXCLUDE → 409), só muda a origem.
+    public static async Task<IResult> CriarInterna(CriarReservaInternaRequest req, CriarAgendamento criar, ClaimsPrincipal usuario)
+    {
+        if(!Guid.TryParse(usuario.FindFirstValue(ClaimTypes.NameIdentifier), out var profissionalId))
+        {
+            return Results.Unauthorized();
+        }
+        if (req.ServicoId == Guid.Empty)
+        {
+            return Results.BadRequest("Todos os dados devem ser preenchidos!");
+        }
+
+        var a = await criar.Executar(profissionalId, req.ServicoId, req.Inicio, req.ClienteNome, req.ClienteTelefone, Origem.Interno);
 
         return Results.Created($"/agendamentos/{a.Id}", AgendamentoResponse.De(a));
     }
