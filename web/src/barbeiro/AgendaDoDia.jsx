@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import NovaReserva from './NovaReserva.jsx'
 import { api, sessao, hojeEmSaoPaulo, somarDias, hora, dataPorExtenso } from '../api.js'
 
 // Painel do barbeiro: agenda de um dia, com opção de concluir ou cancelar.
@@ -7,6 +8,7 @@ export default function AgendaDoDia() {
   const [data, setData] = useState(hojeEmSaoPaulo())
   const [agenda, setAgenda] = useState(null)
   const [erro, setErro] = useState('')
+  const [novaAberta, setNovaAberta] = useState(false)
 
   const [versao, setVersao] = useState(0)
   const carregar = () => setVersao((v) => v + 1)
@@ -72,8 +74,19 @@ export default function AgendaDoDia() {
           <span>{dataPorExtenso(data)}</span>
           <button onClick={() => setData(somarDias(data, 1))}>▶</button>
         </div>
-        <button className="link" onClick={() => setData(hojeEmSaoPaulo())}>Hoje</button>
+        <span className="opcoes">
+          <button className="link" onClick={() => setData(hojeEmSaoPaulo())}>Hoje</button>
+          {!novaAberta && <button onClick={() => setNovaAberta(true)}>+ Reserva</button>}
+        </span>
       </section>
+
+      {novaAberta && (
+        <NovaReserva
+          data={data}
+          aoCriar={() => { setNovaAberta(false); carregar() }}
+          aoFechar={() => setNovaAberta(false)}
+        />
+      )}
 
       <section className="cartao">
         <h2>Agenda {agenda && <span className="mudo">· {ativos} atendimento(s)</span>}</h2>

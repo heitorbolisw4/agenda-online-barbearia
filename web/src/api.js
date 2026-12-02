@@ -16,6 +16,7 @@ function lerPayload(token) {
 // caso o back um dia passe a usar nomes curtos.
 const CLAIM_NOME = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'
 const CLAIM_PAPEL = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
+const CLAIM_ID = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'
 
 function claim(token, curto, longo) {
   const payload = lerPayload(token)
@@ -40,6 +41,11 @@ export const sessao = {
   papel() {
     const token = this.token()
     return token ? claim(token, 'role', CLAIM_PAPEL) : null
+  },
+  // Id do barbeiro logado. Serve só para buscar os horários livres dele.
+  id() {
+    const token = this.token()
+    return token ? claim(token, 'nameid', CLAIM_ID) : null
   },
   entrar(token) { localStorage.setItem(CHAVE_TOKEN, token); window.dispatchEvent(new Event('sessao')) },
   sair() { localStorage.removeItem(CHAVE_TOKEN); window.dispatchEvent(new Event('sessao')) },
@@ -78,6 +84,8 @@ export const api = {
   cancelar: (id, motivo) =>
     chamar(`/agendamentos/${id}/cancelar`, { method: 'POST', body: JSON.stringify({ motivo }) }),
   concluir: (id) => chamar(`/agendamentos/${id}/concluir`, { method: 'POST' }),
+  // Reserva interna (cliente ligou ou chegou). O barbeiro vem do token, não do corpo.
+  reservaInterna: (dados) => chamar('/minha-agenda/reservas', { method: 'POST', body: JSON.stringify(dados) }),
 }
 
 // Gestão do proprietário (contrato combinado com o back: rotas em /gestao).
