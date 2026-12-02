@@ -74,7 +74,7 @@ export default function AgendaDoDia() {
           <span>{dataPorExtenso(data)}</span>
           <button onClick={() => setData(somarDias(data, 1))}>▶</button>
         </div>
-        <span className="opcoes">
+        <span className="barra-dia">
           <button className="link" onClick={() => setData(hojeEmSaoPaulo())}>Hoje</button>
           {!novaAberta && <button onClick={() => setNovaAberta(true)}>+ Reserva</button>}
         </span>
