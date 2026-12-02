@@ -85,6 +85,19 @@ public class CriarAgendamentoTests
     }
 
     [Fact]
+    public async Task Criar_PeloPainel_GravaOrigemInterno()
+    {
+        var leitura = LeituraComExpediente09as10(Servico.Criar("Corte", 30));
+        var escrita = new EscritaFake();
+        var inicio = new DateTimeOffset(2026, 11, 12, 9, 0, 0, FusoSp);
+
+        var agendamento = await Sut(leitura, escrita).Executar(ProfissionalId, Guid.CreateVersion7(), inicio, "Joao", "34999990000", Origem.Interno);
+
+        Assert.Same(agendamento, Assert.Single(escrita.Gravados));
+        Assert.Equal(Origem.Interno, agendamento.Origem);
+    }
+
+    [Fact]
     public async Task Criar_InicioEnviadoEmUtc_AceitaOMesmoInstante()
     {
         // 12:30 UTC = 09:30 em São Paulo.
