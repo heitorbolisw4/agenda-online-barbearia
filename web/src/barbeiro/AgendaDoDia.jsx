@@ -13,6 +13,15 @@ function IconeWhatsApp() {
   )
 }
 
+// A API manda o nome interno do enum (StatusAgendamento). Aqui vira texto com acento.
+const STATUS = {
+  Confirmado: 'Confirmado',
+  EmAtendimento: 'Em atendimento',
+  Concluido: 'Concluído',
+  Cancelado: 'Cancelado',
+  NaoCompareceu: 'Não compareceu',
+}
+
 // Painel do barbeiro: agenda de um dia, com opção de concluir ou cancelar.
 // Só aparece depois do login. A API descobre o barbeiro pelo token, não pela tela.
 export default function AgendaDoDia() {
@@ -109,7 +118,7 @@ export default function AgendaDoDia() {
             <li key={a.id} className={a.status === 'Cancelado' ? 'cancelado' : ''}>
               {/* Coluna 1: horário (com status), nome · serviço, telefone. */}
               <div className="info">
-                <span className="horario">{hora(a.inicio)}–{hora(a.fim)} <span className="status">{a.status}</span></span>
+                <span className="horario">{hora(a.inicio)}–{hora(a.fim)} <span className="status">{STATUS[a.status] ?? a.status}</span></span>
                 <span className="quem"><b>{a.clienteNome}</b> <span className="servico">{a.servicoNome}</span></span>
                 <span className="mudo">{mascaraTelefone(a.clienteTelefone)}</span>
                 {a.motivoCancelamento && <span className="motivo"><span>Motivo: {a.motivoCancelamento}</span></span>}
