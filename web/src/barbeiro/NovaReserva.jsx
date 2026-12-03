@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, sessao, hora, dataPorExtenso } from '../api.js'
 import { filtrarNome, mascaraTelefone, validarDados, NOME_MAX } from '../publica/validacao.js'
 
 // Reserva feita pelo barbeiro no painel (cliente ligou ou chegou na barbearia).
 // Usa o dia que está aberto na agenda. A API grava com origem "Interno".
+// Abre como pop-up: <dialog> nativo do navegador com showModal().
 export default function NovaReserva({ data, aoCriar, aoFechar }) {
+  const janela = useRef(null)
   const [servicos, setServicos] = useState([])
   const [servicoId, setServicoId] = useState('')
   const [horarios, setHorarios] = useState(null)
@@ -14,6 +16,13 @@ export default function NovaReserva({ data, aoCriar, aoFechar }) {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [versao, setVersao] = useState(0)
+
+  // showModal() escurece o fundo, prende o foco dentro do pop-up e fecha com Esc.
+  useEffect(() => {
+    const dialogo = janela.current
+    dialogo.showModal()
+    return () => dialogo.close()
+  }, [])
 
   useEffect(() => {
     api.servicos().then(setServicos).catch((e) => setErro(e.message))
@@ -52,7 +61,8 @@ export default function NovaReserva({ data, aoCriar, aoFechar }) {
   }
 
   return (
-    <section className="cartao">
+    // onCancel: o Esc do navegador. Avisa o pai, que desmonta o componente.
+    <dialog ref={janela} className="cartao janela" onCancel={(e) => { e.preventDefault(); aoFechar() }}>
       <h2>Nova reserva <span className="mudo">· {dataPorExtenso(data)}</span></h2>
       {erro && <p className="erro">{erro}</p>}
       <form className="formulario" onSubmit={salvar}>
@@ -88,11 +98,11 @@ export default function NovaReserva({ data, aoCriar, aoFechar }) {
             onChange={(e) => setTelefone(mascaraTelefone(e.target.value))} />
         </label>
 
-        <div className="opcoes">
-          <button type="submit" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar reserva'}</button>
-          <button type="button" className="link" onClick={aoFechar}>Fechar</button>
+        <div className="opcoes rodape">
+          <button type="button" onClick={aoFechar}>Fechar</button>
+          <button type="submit" className="principal" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar reserva'}</button>
         </div>
       </form>
-    </section>
+    </dialog>
   )
 }

@@ -84,9 +84,20 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--desta
 .quem-logou { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .quem-logou .link { align-self: center; }
 .quem-logou .opcoes { align-items: center; gap: 12px; }
-/* Linha abaixo das setas: "Hoje" à esquerda, "+ Reserva" à direita, centralizados na vertical. */
-.barra-dia { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.barra-dia .link { align-self: center; }
+/* Link com cara de botão (ex.: "Gestão"), para combinar com "Sair" ao lado. */
+a.botao { display: inline-flex; align-items: center; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid var(--linha); color: var(--texto); text-decoration: none; }
+a.botao:hover, .quem-logou button:hover, .barra-dia button:not(:disabled):hover { border-color: var(--destaque); }
+/* Setas do dia, "Hoje" e "+ Reserva" na mesma linha. Se não couber (celular), quebra e os botões vão para a direita. */
+.barra-dia { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.barra-dia .opcoes { margin-left: auto; }
+.barra-dia .dia { gap: 8px; }
+.barra-dia .dia button { min-width: 40px; }
+@media (max-width: 480px) { .barra-dia .dia span { min-width: 0; flex: 1; } .barra-dia .dia { flex: 1 1 100%; } }
+
+/* Pop-up da nova reserva (<dialog> aberto com showModal) */
+.janela { width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; margin: auto; color: var(--texto); padding: 20px; }
+.janela::backdrop { background: rgba(0, 0, 0, .7); }
+.janela .rodape { justify-content: flex-end; margin-top: 4px; }
 
 /* Etapa do dia: cartões do mesmo tamanho, número em destaque */
 .grade-dias { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }

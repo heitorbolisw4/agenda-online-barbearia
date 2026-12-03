@@ -65,21 +65,26 @@ export default function AgendaDoDia() {
           <span>Olá, <b>{sessao.nome()}</b></span>
           <span className="opcoes">
             {/* Atalho só para o dono. A API barra o resto com 403 de qualquer jeito. */}
-            {sessao.papel() === 'Proprietario' && <a href="#/gestao">Gestão</a>}
-            <button className="link" onClick={() => sessao.sair()}>Sair</button>
+            {sessao.papel() === 'Proprietario' && <a className="botao" href="#/gestao">Gestão</a>}
+            <button onClick={() => sessao.sair()}>Sair</button>
           </span>
         </div>
-        <div className="dia">
-          <button onClick={() => setData(somarDias(data, -1))}>◀</button>
-          <span>{dataPorExtenso(data)}</span>
-          <button onClick={() => setData(somarDias(data, 1))}>▶</button>
+        {/* Uma linha só: setas do dia, "Hoje" e "+ Reserva". No celular quebra em duas. */}
+        <div className="barra-dia">
+          <div className="dia">
+            <button aria-label="Dia anterior" onClick={() => setData(somarDias(data, -1))}>◀</button>
+            <span>{dataPorExtenso(data)}</span>
+            <button aria-label="Próximo dia" onClick={() => setData(somarDias(data, 1))}>▶</button>
+          </div>
+          <div className="opcoes">
+            {/* Já está em hoje: botão apagado, para o barbeiro saber onde está. */}
+            <button onClick={() => setData(hojeEmSaoPaulo())} disabled={data === hojeEmSaoPaulo()}>Hoje</button>
+            <button className="principal" onClick={() => setNovaAberta(true)}>+ Reserva</button>
+          </div>
         </div>
-        <span className="barra-dia">
-          <button className="link" onClick={() => setData(hojeEmSaoPaulo())}>Hoje</button>
-          {!novaAberta && <button onClick={() => setNovaAberta(true)}>+ Reserva</button>}
-        </span>
       </section>
 
+      {/* Pop-up por cima da agenda. Fechar (ou Esc) desmonta o formulário e limpa os campos. */}
       {novaAberta && (
         <NovaReserva
           data={data}
