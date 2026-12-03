@@ -57,30 +57,26 @@ export default function AgendaDoDia() {
   const ativos = agenda?.filter((a) => a.status !== 'Cancelado').length ?? 0
 
   return (
-    <div className="fluxo">
+    <div className="fluxo painel">
       {erro && <p className="erro">{erro}</p>}
 
       <section className="cartao">
+        {/* Linha de cima: saudação à esquerda, todos os botões juntos à direita. No celular quebra. */}
         <div className="quem-logou">
           <span>Olá, <b>{sessao.nome()}</b></span>
           <span className="opcoes">
+            {/* Já está em hoje: botão apagado, para o barbeiro saber onde está. */}
+            <button onClick={() => setData(hojeEmSaoPaulo())} disabled={data === hojeEmSaoPaulo()}>Hoje</button>
+            <button className="principal" onClick={() => setNovaAberta(true)}>+ Reserva</button>
             {/* Atalho só para o dono. A API barra o resto com 403 de qualquer jeito. */}
             {sessao.papel() === 'Proprietario' && <a className="botao" href="#/gestao">Gestão</a>}
             <button onClick={() => sessao.sair()}>Sair</button>
           </span>
         </div>
-        {/* Uma linha só: setas do dia, "Hoje" e "+ Reserva". No celular quebra em duas. */}
-        <div className="barra-dia">
-          <div className="dia">
-            <button aria-label="Dia anterior" onClick={() => setData(somarDias(data, -1))}>◀</button>
-            <span>{dataPorExtenso(data)}</span>
-            <button aria-label="Próximo dia" onClick={() => setData(somarDias(data, 1))}>▶</button>
-          </div>
-          <div className="opcoes">
-            {/* Já está em hoje: botão apagado, para o barbeiro saber onde está. */}
-            <button onClick={() => setData(hojeEmSaoPaulo())} disabled={data === hojeEmSaoPaulo()}>Hoje</button>
-            <button className="principal" onClick={() => setNovaAberta(true)}>+ Reserva</button>
-          </div>
+        <div className="dia">
+          <button aria-label="Dia anterior" onClick={() => setData(somarDias(data, -1))}>◀</button>
+          <span>{dataPorExtenso(data)}</span>
+          <button aria-label="Próximo dia" onClick={() => setData(somarDias(data, 1))}>▶</button>
         </div>
       </section>
 

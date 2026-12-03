@@ -86,13 +86,25 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--desta
 .quem-logou .opcoes { align-items: center; gap: 12px; }
 /* Link com cara de botão (ex.: "Gestão"), para combinar com "Sair" ao lado. */
 a.botao { display: inline-flex; align-items: center; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid var(--linha); color: var(--texto); text-decoration: none; }
-a.botao:hover, .quem-logou button:hover, .barra-dia button:not(:disabled):hover { border-color: var(--destaque); }
-/* Setas do dia, "Hoje" e "+ Reserva" na mesma linha. Se não couber (celular), quebra e os botões vão para a direita. */
-.barra-dia { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-.barra-dia .opcoes { margin-left: auto; }
-.barra-dia .dia { gap: 8px; }
-.barra-dia .dia button { min-width: 40px; }
-@media (max-width: 480px) { .barra-dia .dia span { min-width: 0; flex: 1; } .barra-dia .dia { flex: 1 1 100%; } }
+/* Painel do barbeiro: todos os botões com borda visível e hover em amarelo. */
+.painel button:not(.link), .painel a.botao, .janela button:not(.link) { border-width: 1.5px; border-color: var(--mudo); transition: border-color .15s, background-color .15s, color .15s; }
+.painel button:not(.link):not(:disabled):hover, .painel a.botao:hover, .janela button:not(.link):not(:disabled):hover { border-color: var(--destaque); background: var(--destaque-suave); }
+.painel button:disabled { border-color: var(--linha); }
+/* Botão amarelo: no hover clareia em vez de escurecer, para não sumir no fundo preto. */
+.painel button.principal, .janela button.principal { border-color: var(--destaque); }
+.painel button.principal:not(:disabled):hover, .janela button.principal:not(:disabled):hover { background: #FFCB5C; border-color: #FFCB5C; color: var(--fundo); }
+.janela .grade-horarios button.escolhido, .janela .grade-horarios button.escolhido:hover { background: var(--destaque); color: var(--fundo); border-color: var(--destaque); }
+/* Linha de cima quebra no celular: os botões descem e ficam à direita. */
+.quem-logou { flex-wrap: wrap; }
+.quem-logou .opcoes { margin-left: auto; gap: 8px; }
+.dia { gap: 8px; }
+.dia button { min-width: 40px; }
+@media (max-width: 480px) {
+  .dia span { min-width: 0; flex: 1; }
+  /* Celular: os 4 botões cabem numa linha, abaixo da saudação, dividindo a largura. */
+  .quem-logou .opcoes { width: 100%; flex-wrap: nowrap; gap: 6px; }
+  .quem-logou .opcoes > * { flex: 1 1 auto; justify-content: center; padding: 8px; }
+}
 
 /* Pop-up da nova reserva (<dialog> aberto com showModal) */
 .janela { width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; margin: auto; color: var(--texto); padding: 20px; }
