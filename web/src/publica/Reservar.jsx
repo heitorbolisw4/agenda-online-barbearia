@@ -224,9 +224,9 @@ export default function Reservar() {
 
         {etapa === 'dados' && (
           <form onSubmit={confirmar} className="formulario">
-            <label>Nome<input value={nome} onChange={(e) => setNome(filtrarNome(e.target.value))}
+            <label>Nome<input value={nome} onChange={(e) => { setErro(''); setNome(filtrarNome(e.target.value)) }}
               maxLength={NOME_MAX} autoComplete="name" required autoFocus /></label>
-            <label>Celular (WhatsApp)<input value={telefone} onChange={(e) => setTelefone(mascaraTelefone(e.target.value))}
+            <label>Celular (WhatsApp)<input value={telefone} onChange={(e) => { setErro(''); setTelefone(mascaraTelefone(e.target.value)) }}
               inputMode="numeric" autoComplete="tel-national" placeholder="(34) 99999-9999" required /></label>
             <p className="resumo">
               {servico.nome} com {profissional.nome}, {dataPorExtenso(data)} às {hora(horario.inicio)}
