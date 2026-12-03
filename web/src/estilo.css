@@ -37,19 +37,31 @@ input, select { font: inherit; background: var(--fundo); color: var(--texto); pa
 .minha-reserva .situacao { font-weight: 700; }
 .minha-reserva .situacao.cancelado { color: var(--erro); }
 .agenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.agenda li { display: grid; grid-template-columns: 110px 1fr auto auto; gap: 8px; align-items: center; padding: 8px; border: 1px solid var(--linha); border-radius: 6px; }
-.agenda li.cancelado { opacity: .5; text-decoration: line-through; }
+/* Card da agenda: coluna 1 com os dados, coluna 2 com as ações. */
+.agenda li { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--linha); border-radius: 6px; }
+.agenda li.cancelado .info { opacity: .5; text-decoration: line-through; }
+.agenda .info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.agenda .horario { font-variant-numeric: tabular-nums; font-weight: 600; }
+.agenda .status { font-size: .8rem; font-weight: 400; color: var(--mudo); margin-left: 6px; }
+.agenda .servico { color: var(--mudo); }
+.agenda .servico::before { content: "· "; }
 /* O span interno é inline-block para o risco do cancelado não passar por cima do motivo */
 .agenda .motivo { font-size: .85rem; color: var(--mudo); }
 .agenda .motivo > span { display: inline-block; }
-.agenda .quem { display: flex; flex-direction: column; }
-.agenda .horario { font-variant-numeric: tabular-nums; font-weight: 600; }
-.agenda .acoes { display: flex; gap: 6px; }
-.agenda .status { font-size: .8rem; color: var(--mudo); }
+.agenda .acoes { display: flex; gap: 6px; align-items: center; }
+.agenda .acoes button { display: inline-flex; align-items: center; gap: 6px; }
+.agenda .icone { font-weight: 700; }
+/* WhatsApp: botão quadrado menor, só ícone, com o verde do WhatsApp no hover. */
+.agenda a.whatsapp { min-height: 36px; width: 36px; padding: 0; justify-content: center; color: var(--texto); }
+.painel .agenda a.whatsapp:hover { border-color: #25D366; color: #25D366; background: transparent; }
 @media (max-width: 480px) {
-  .agenda li { grid-template-columns: auto 1fr; }
-  .agenda .status { display: none; }
-  .agenda li button { grid-column: 1 / -1; }
+  /* Celular: 70% dados, 30% botões empilhados, só ícone. */
+  .agenda li { grid-template-columns: 7fr 3fr; }
+  .agenda .servico { display: block; }
+  .agenda .servico::before { content: none; }
+  .agenda .acoes { flex-direction: column; align-items: stretch; }
+  .agenda .acoes > *, .agenda .acoes a.whatsapp { width: 100%; justify-content: center; min-height: 36px; }
+  .agenda .rotulo { display: none; }
 }
 a { color: var(--mudo); }
 input:focus, select:focus, button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 1px; }
@@ -84,9 +96,32 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--desta
 .quem-logou { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .quem-logou .link { align-self: center; }
 .quem-logou .opcoes { align-items: center; gap: 12px; }
-/* Linha abaixo das setas: "Hoje" à esquerda, "+ Reserva" à direita, centralizados na vertical. */
-.barra-dia { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.barra-dia .link { align-self: center; }
+/* Link com cara de botão (ex.: "Gestão"), para combinar com "Sair" ao lado. */
+a.botao { display: inline-flex; align-items: center; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid var(--linha); color: var(--texto); text-decoration: none; }
+/* Painel do barbeiro: todos os botões com borda visível e hover em amarelo. */
+.painel button:not(.link), .painel a.botao, .janela button:not(.link) { border-width: 1.5px; border-color: var(--mudo); transition: border-color .15s, background-color .15s, color .15s; }
+.painel button:not(.link):not(:disabled):hover, .painel a.botao:hover, .janela button:not(.link):not(:disabled):hover { border-color: var(--destaque); background: var(--destaque-suave); }
+.painel button:disabled { border-color: var(--linha); }
+/* Botão amarelo: no hover clareia em vez de escurecer, para não sumir no fundo preto. */
+.painel button.principal, .janela button.principal { border-color: var(--destaque); }
+.painel button.principal:not(:disabled):hover, .janela button.principal:not(:disabled):hover { background: #FFCB5C; border-color: #FFCB5C; color: var(--fundo); }
+.janela .grade-horarios button.escolhido, .janela .grade-horarios button.escolhido:hover { background: var(--destaque); color: var(--fundo); border-color: var(--destaque); }
+/* Linha de cima quebra no celular: os botões descem e ficam à direita. */
+.quem-logou { flex-wrap: wrap; }
+.quem-logou .opcoes { margin-left: auto; gap: 8px; }
+.dia { gap: 8px; }
+.dia button { min-width: 40px; }
+@media (max-width: 480px) {
+  .dia span { min-width: 0; flex: 1; }
+  /* Celular: os 4 botões cabem numa linha, abaixo da saudação, dividindo a largura. */
+  .quem-logou .opcoes { width: 100%; flex-wrap: nowrap; gap: 6px; }
+  .quem-logou .opcoes > * { flex: 1 1 auto; justify-content: center; padding: 8px; }
+}
+
+/* Pop-up da nova reserva (<dialog> aberto com showModal) */
+.janela { width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; margin: auto; color: var(--texto); padding: 20px; }
+.janela::backdrop { background: rgba(0, 0, 0, .7); }
+.janela .rodape { justify-content: flex-end; margin-top: 4px; }
 
 /* Etapa do dia: cartões do mesmo tamanho, número em destaque */
 .grade-dias { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
