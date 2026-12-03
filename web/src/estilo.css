@@ -37,19 +37,31 @@ input, select { font: inherit; background: var(--fundo); color: var(--texto); pa
 .minha-reserva .situacao { font-weight: 700; }
 .minha-reserva .situacao.cancelado { color: var(--erro); }
 .agenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.agenda li { display: grid; grid-template-columns: 110px 1fr auto auto; gap: 8px; align-items: center; padding: 8px; border: 1px solid var(--linha); border-radius: 6px; }
-.agenda li.cancelado { opacity: .5; text-decoration: line-through; }
+/* Card da agenda: coluna 1 com os dados, coluna 2 com as ações. */
+.agenda li { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--linha); border-radius: 6px; }
+.agenda li.cancelado .info { opacity: .5; text-decoration: line-through; }
+.agenda .info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.agenda .horario { font-variant-numeric: tabular-nums; font-weight: 600; }
+.agenda .status { font-size: .8rem; font-weight: 400; color: var(--mudo); margin-left: 6px; }
+.agenda .servico { color: var(--mudo); }
+.agenda .servico::before { content: "· "; }
 /* O span interno é inline-block para o risco do cancelado não passar por cima do motivo */
 .agenda .motivo { font-size: .85rem; color: var(--mudo); }
 .agenda .motivo > span { display: inline-block; }
-.agenda .quem { display: flex; flex-direction: column; }
-.agenda .horario { font-variant-numeric: tabular-nums; font-weight: 600; }
-.agenda .acoes { display: flex; gap: 6px; }
-.agenda .status { font-size: .8rem; color: var(--mudo); }
+.agenda .acoes { display: flex; gap: 6px; align-items: center; }
+.agenda .acoes button { display: inline-flex; align-items: center; gap: 6px; }
+.agenda .icone { font-weight: 700; }
+/* WhatsApp: botão quadrado menor, só ícone, com o verde do WhatsApp no hover. */
+.agenda a.whatsapp { min-height: 36px; width: 36px; padding: 0; justify-content: center; color: var(--texto); }
+.painel .agenda a.whatsapp:hover { border-color: #25D366; color: #25D366; background: transparent; }
 @media (max-width: 480px) {
-  .agenda li { grid-template-columns: auto 1fr; }
-  .agenda .status { display: none; }
-  .agenda li button { grid-column: 1 / -1; }
+  /* Celular: 70% dados, 30% botões empilhados, só ícone. */
+  .agenda li { grid-template-columns: 7fr 3fr; }
+  .agenda .servico { display: block; }
+  .agenda .servico::before { content: none; }
+  .agenda .acoes { flex-direction: column; align-items: stretch; }
+  .agenda .acoes > *, .agenda .acoes a.whatsapp { width: 100%; justify-content: center; min-height: 36px; }
+  .agenda .rotulo { display: none; }
 }
 a { color: var(--mudo); }
 input:focus, select:focus, button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 1px; }

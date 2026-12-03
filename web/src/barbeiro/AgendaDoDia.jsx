@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react'
 import NovaReserva from './NovaReserva.jsx'
 import { api, sessao, hojeEmSaoPaulo, somarDias, hora, dataPorExtenso } from '../api.js'
+import { mascaraTelefone } from '../publica/validacao.js'
+
+// Balão de conversa no estilo do WhatsApp, em SVG para não depender de biblioteca de ícones.
+function IconeWhatsApp() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z" />
+      <path d="M9 8.5c0 3.5 2.5 6.5 6.5 6.5l1-1.5-2-1-1 1c-1.3-.5-2.5-1.7-3-3l1-1-1-2z" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
 
 // Painel do barbeiro: agenda de um dia, com opção de concluir ou cancelar.
 // Só aparece depois do login. A API descobre o barbeiro pelo token, não pela tela.
@@ -96,20 +107,30 @@ export default function AgendaDoDia() {
         <ul className="agenda">
           {agenda?.map((a) => (
             <li key={a.id} className={a.status === 'Cancelado' ? 'cancelado' : ''}>
-              <span className="horario">{hora(a.inicio)}–{hora(a.fim)}</span>
-              <span className="quem">
-                <b>{a.clienteNome}</b> · {a.servicoNome}
-                <a className="mudo" href={`https://wa.me/55${a.clienteTelefone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
-                  {a.clienteTelefone}
-                </a>
+              {/* Coluna 1: horário (com status), nome · serviço, telefone. */}
+              <div className="info">
+                <span className="horario">{hora(a.inicio)}–{hora(a.fim)} <span className="status">{a.status}</span></span>
+                <span className="quem"><b>{a.clienteNome}</b> <span className="servico">{a.servicoNome}</span></span>
+                <span className="mudo">{mascaraTelefone(a.clienteTelefone)}</span>
                 {a.motivoCancelamento && <span className="motivo"><span>Motivo: {a.motivoCancelamento}</span></span>}
-              </span>
-              <span className="status">{a.status}</span>
-              {/* Um span só: a linha da agenda tem 4 colunas e os botões dividem a última. */}
-              <span className="acoes">
-                {podeConcluir(a) && <button onClick={() => concluir(a)}>Concluir</button>}
-                {a.status === 'Confirmado' && <button onClick={() => cancelar(a)}>Cancelar</button>}
-              </span>
+              </div>
+              {/* Coluna 2: ações. Desktop em linha; celular empilhado, só ícone (o nome vai no aria-label). */}
+              <div className="acoes">
+                {podeConcluir(a) && (
+                  <button onClick={() => concluir(a)} aria-label="Concluir" title="Concluir">
+                    <span className="icone" aria-hidden="true">✓</span><span className="rotulo">Concluir</span>
+                  </button>
+                )}
+                {a.status === 'Confirmado' && (
+                  <button onClick={() => cancelar(a)} aria-label="Cancelar" title="Cancelar">
+                    <span className="icone" aria-hidden="true">✕</span><span className="rotulo">Cancelar</span>
+                  </button>
+                )}
+                <a className="botao whatsapp" href={`https://wa.me/55${a.clienteTelefone.replace(/\D/g, '')}`}
+                  target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${a.clienteNome}`} title="WhatsApp">
+                  <IconeWhatsApp />
+                </a>
+              </div>
             </li>
           ))}
         </ul>
