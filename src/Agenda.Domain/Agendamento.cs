@@ -1,3 +1,6 @@
+using System.Buffers.Text;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using Agenda.Domain.Enum;
 using Agenda.Domain.Exceptions;
@@ -8,6 +11,7 @@ public partial class Agendamento
 {
     public const int NomeMaxLength = 50;
     public const int MotivoMaxLength = 200;
+    public const string MotivoCanceladoPeloCliente = "Cancelado pelo cliente";
     private Agendamento(Guid profissionalId, Guid servicoId, string servicoNome, int duracaoMin, string clienteNome, string clienteTelefone, DateTimeOffset inicio, DateTimeOffset fim, Origem origem)
     {
 
@@ -37,7 +41,9 @@ public partial class Agendamento
     public DateTimeOffset? ChegadaEm { get; private set; }
     public string? MotivoCancelamento { get; private set; }
     
-    public string TokenHash { get; private set; }  = string.Empty;
+    // Hash do token do link privado. O token em si nunca é gravado (ver GerarTokenAcesso).
+    // Null = reserva antiga, criada antes do link existir.
+    public string? TokenHash { get; private set; }
     public Guid ChaveIdempotencia { get; private set; }
 
     
@@ -78,6 +84,34 @@ public partial class Agendamento
         }
         Status = StatusAgendamento.Cancelado;
     }
+    // Link privado do cliente: um segredo aleatório de 256 bits (32 bytes).
+    // Devolve o token UMA vez, para ir no link. No banco fica só o hash:
+    // quem ler o banco (ou um backup) não consegue montar o link.
+    public string GerarTokenAcesso()
+    {
+        var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
+        TokenHash = HashDoToken(token);
+        return token;
+    }
+
+    // SHA-256 basta aqui: o token já é aleatório e longo, então não há o que "adivinhar"
+    // (senha fraca precisa de hash lento; segredo de 256 bits, não).
+    public static string HashDoToken(string token)
+        => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+    // O cliente só cancela o que ainda não começou. "agora" vem de fora: o Domain não lê relógio.
+    public bool PodeSerCanceladoPeloCliente(DateTimeOffset agora)
+        => Status == StatusAgendamento.Confirmado && agora < Inicio;
+
+    public void CancelarPeloCliente(DateTimeOffset agora)
+    {
+        if (Status == StatusAgendamento.Confirmado && agora >= Inicio)
+        {
+            throw new DomainException("O horario ja passou. Fale com a barbearia.");
+        }
+        Cancelar(MotivoCanceladoPeloCliente);
+    }
+
     public void Concluir()
     {
         if( Status != StatusAgendamento.Confirmado && Status != StatusAgendamento.EmAtendimento)

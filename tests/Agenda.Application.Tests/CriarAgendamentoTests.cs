@@ -74,8 +74,11 @@ public class CriarAgendamentoTests
         var servicoId = Guid.CreateVersion7();
         var inicio = new DateTimeOffset(2026, 11, 12, 9, 30, 0, FusoSp);
 
-        var agendamento = await Sut(leitura, escrita).Executar(ProfissionalId, servicoId, inicio, "Joao", "34999990000");
+        var (agendamento, token) = await Sut(leitura, escrita).Executar(ProfissionalId, servicoId, inicio, "Joao", "34999990000");
 
+        // Link privado: devolve o token puro, grava só o hash dele.
+        Assert.False(string.IsNullOrWhiteSpace(token));
+        Assert.Equal(Agendamento.HashDoToken(token), agendamento.TokenHash);
         Assert.Same(agendamento, Assert.Single(escrita.Gravados));
         Assert.Equal("Corte", agendamento.ServicoNome);   // nome e duração vêm do banco, não do cliente
         Assert.Equal(30, agendamento.DuracaoMin);
@@ -91,7 +94,7 @@ public class CriarAgendamentoTests
         var escrita = new EscritaFake();
         var inicio = new DateTimeOffset(2026, 11, 12, 9, 0, 0, FusoSp);
 
-        var agendamento = await Sut(leitura, escrita).Executar(ProfissionalId, Guid.CreateVersion7(), inicio, "Joao", "34999990000", Origem.Interno);
+        var (agendamento, _) = await Sut(leitura, escrita).Executar(ProfissionalId, Guid.CreateVersion7(), inicio, "Joao", "34999990000", Origem.Interno);
 
         Assert.Same(agendamento, Assert.Single(escrita.Gravados));
         Assert.Equal(Origem.Interno, agendamento.Origem);
@@ -138,6 +141,9 @@ internal class EscritaFake : IAgendamentoEscrita
 
     public Task<Agendamento?> ObterPorId(Guid id)
         => Task.FromResult(Gravados.FirstOrDefault(a => a.Id == id));
+
+    public Task<Agendamento?> ObterPorTokenHash(string tokenHash)
+        => Task.FromResult(Gravados.FirstOrDefault(a => a.TokenHash == tokenHash));
 
     public Task Salvar()
     {

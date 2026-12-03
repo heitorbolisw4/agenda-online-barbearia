@@ -78,10 +78,12 @@ namespace Agenda.Infrastructure.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("TokenHash")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
 
                     b.ToTable("Agendamentos");
                 });

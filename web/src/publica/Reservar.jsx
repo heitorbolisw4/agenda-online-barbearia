@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { filtrarNome, mascaraTelefone, validarDados, NOME_MAX } from './validacao.js'
-import { api, hojeEmSaoPaulo, somarDias, hora, dataPorExtenso } from '../api.js'
+import { api, hojeEmSaoPaulo, somarDias, hora, dataPorExtenso, linkDaReserva } from '../api.js'
 
 // Reserva em etapas: uma pergunta por tela. Escolheu, avança.
 const ETAPAS = ['servico', 'barbeiro', 'dia', 'horario', 'dados']
@@ -30,6 +30,24 @@ function partesDoDia(data, hoje) {
   return { semana, numero: formatar({ day: '2-digit' }), mes: formatar({ month: 'short' }) }
 }
 
+// O link é a única chave da reserva: quem tem o link vê e cancela. Por isso o aviso.
+function LinkPrivado({ link, copiado, aoCopiar }) {
+  async function copiar() {
+    try { await navigator.clipboard.writeText(link); aoCopiar(true) } catch { aoCopiar(false) }
+  }
+  return (
+    <div className="link-privado">
+      <p><b>Guarde este link.</b> Com ele você vê e cancela sua reserva, sem senha.</p>
+      <input readOnly value={link} aria-label="Link da sua reserva" onFocus={(e) => e.target.select()} />
+      <div className="opcoes">
+        <button className="principal" onClick={copiar}>{copiado ? 'Link copiado ✔' : 'Copiar link'}</button>
+        <a href={link}>Abrir minha reserva</a>
+      </div>
+      <p className="mudo">Não compartilhe: quem tiver o link consegue cancelar.</p>
+    </div>
+  )
+}
+
 export default function Reservar() {
   const [etapa, setEtapa] = useState('servico')
   const [servicos, setServicos] = useState([])
@@ -44,6 +62,7 @@ export default function Reservar() {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [comprovante, setComprovante] = useState(null)
+  const [copiado, setCopiado] = useState(false)
 
   useEffect(() => {
     Promise.all([api.servicos(), api.profissionais()])
@@ -97,7 +116,7 @@ export default function Reservar() {
   }
 
   function recomecar() {
-    setComprovante(null); setServico(null); setProfissional(null); setData(null); setHorario(null)
+    setComprovante(null); setCopiado(false); setServico(null); setProfissional(null); setData(null); setHorario(null)
     setNome(''); setTelefone(''); setErro(''); setEtapa('servico')
   }
 
@@ -108,8 +127,8 @@ export default function Reservar() {
         <p><b>{comprovante.servicoNome}</b> com <b>{profissional.nome}</b></p>
         <p>{dataPorExtenso(data)}, das {hora(comprovante.inicio)} às {hora(comprovante.fim)}</p>
         <p>Cliente: {comprovante.clienteNome}</p>
-        <p className="mudo">Nº da reserva: {comprovante.id}</p>
-        <button className="principal" onClick={recomecar}>Fazer outra reserva</button>
+        <LinkPrivado link={linkDaReserva(comprovante.token)} copiado={copiado} aoCopiar={setCopiado} />
+        <button onClick={recomecar}>Fazer outra reserva</button>
       </section>
     )
   }
